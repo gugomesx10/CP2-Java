@@ -1,0 +1,109 @@
+-- ============================================================
+-- Script SQL - CP2: API REST Brinquedos Infantis
+-- Disciplina: Java Advanced - FIAP 2026
+-- Integrantes:
+--   Gustavo Gomes Martins  RM555999
+--   Pedro dos Anjos        RM563832
+-- ============================================================
+
+-- ------------------------------------------------------------
+-- 1. Remove objetos anteriores (se existirem)
+--    Execute com cuidado em ambiente de produção!
+-- ------------------------------------------------------------
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE TDS_TB_BRINQUEDO CASCADE CONSTRAINTS';
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP SEQUENCE SEQ_BRINQUEDOS';
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE != -2289 THEN RAISE; END IF;
+END;
+/
+
+-- ------------------------------------------------------------
+-- 2. Criação da SEQUENCE
+--    Usada pelo Spring (GenerationType.SEQUENCE) para gerar
+--    o ID de cada brinquedo automaticamente.
+-- ------------------------------------------------------------
+CREATE SEQUENCE SEQ_BRINQUEDOS
+    START WITH 1        -- primeiro valor gerado
+    INCREMENT BY 1      -- incremento a cada chamada
+    NOCACHE             -- sem cache (ambiente de dev)
+    NOCYCLE;            -- não reinicia ao atingir o limite
+
+-- ------------------------------------------------------------
+-- 3. Criação da TABELA
+--    Mapeada pela entidade Brinquedo.java (@Table)
+-- ------------------------------------------------------------
+CREATE TABLE TDS_TB_BRINQUEDO (
+
+    -- PK gerada pela sequence SEQ_BRINQUEDOS
+    ID_BRINQUEDO     NUMBER(10)     NOT NULL,
+
+    -- Nome do brinquedo (@Column NM_BRINQUEDO, length=100)
+    NM_BRINQUEDO     VARCHAR2(100)  NOT NULL,
+
+    -- Tipo/categoria do brinquedo (@Column TP_BRINQUEDO, length=50)
+    TP_BRINQUEDO     VARCHAR2(50)   NOT NULL,
+
+    -- Classificação etária: 0-14 anos (@Column NR_CLASSIFICACAO)
+    NR_CLASSIFICACAO NUMBER(2)      NOT NULL,
+
+    -- Tamanho do brinquedo (@Column DS_TAMANHO, length=20)
+    DS_TAMANHO       VARCHAR2(20)   NOT NULL,
+
+    -- Preço com 2 casas decimais (@Column VL_PRECO, precision=10, scale=2)
+    VL_PRECO         NUMBER(10, 2)  NOT NULL,
+
+    -- Chave primária
+    CONSTRAINT PK_BRINQUEDO PRIMARY KEY (ID_BRINQUEDO),
+
+    -- Classificação deve estar entre 0 e 14 (regra de negócio)
+    CONSTRAINT CK_CLASSIFICACAO CHECK (NR_CLASSIFICACAO BETWEEN 0 AND 14),
+
+    -- Preço deve ser maior que zero
+    CONSTRAINT CK_PRECO CHECK (VL_PRECO > 0)
+);
+
+-- ------------------------------------------------------------
+-- 4. Comentários nas colunas (boa prática de documentação)
+-- ------------------------------------------------------------
+COMMENT ON TABLE  TDS_TB_BRINQUEDO                    IS 'Tabela de brinquedos infantis (0 a 14 anos)';
+COMMENT ON COLUMN TDS_TB_BRINQUEDO.ID_BRINQUEDO       IS 'Identificador único do brinquedo (PK gerada por sequence)';
+COMMENT ON COLUMN TDS_TB_BRINQUEDO.NM_BRINQUEDO       IS 'Nome do brinquedo';
+COMMENT ON COLUMN TDS_TB_BRINQUEDO.TP_BRINQUEDO       IS 'Tipo/categoria do brinquedo (ex: Carrinho, Boneca)';
+COMMENT ON COLUMN TDS_TB_BRINQUEDO.NR_CLASSIFICACAO   IS 'Classificação etária recomendada (0 a 14 anos)';
+COMMENT ON COLUMN TDS_TB_BRINQUEDO.DS_TAMANHO         IS 'Tamanho do brinquedo (ex: Pequeno, Médio, Grande)';
+COMMENT ON COLUMN TDS_TB_BRINQUEDO.VL_PRECO           IS 'Preço de venda do brinquedo em reais';
+
+-- ------------------------------------------------------------
+-- 5. Dados iniciais para teste
+-- ------------------------------------------------------------
+INSERT INTO TDS_TB_BRINQUEDO (ID_BRINQUEDO, NM_BRINQUEDO, TP_BRINQUEDO, NR_CLASSIFICACAO, DS_TAMANHO, VL_PRECO)
+VALUES (SEQ_BRINQUEDOS.NEXTVAL, 'Hot Wheels', 'Carrinho', 10, 'Pequeno', 29.90);
+
+INSERT INTO TDS_TB_BRINQUEDO (ID_BRINQUEDO, NM_BRINQUEDO, TP_BRINQUEDO, NR_CLASSIFICACAO, DS_TAMANHO, VL_PRECO)
+VALUES (SEQ_BRINQUEDOS.NEXTVAL, 'LEGO Classic', 'Blocos de Montar', 6, 'Grande', 199.90);
+
+INSERT INTO TDS_TB_BRINQUEDO (ID_BRINQUEDO, NM_BRINQUEDO, TP_BRINQUEDO, NR_CLASSIFICACAO, DS_TAMANHO, VL_PRECO)
+VALUES (SEQ_BRINQUEDOS.NEXTVAL, 'Barbie Fashionista', 'Boneca', 3, 'Médio', 89.90);
+
+INSERT INTO TDS_TB_BRINQUEDO (ID_BRINQUEDO, NM_BRINQUEDO, TP_BRINQUEDO, NR_CLASSIFICACAO, DS_TAMANHO, VL_PRECO)
+VALUES (SEQ_BRINQUEDOS.NEXTVAL, 'Nerf Elite 2.0', 'Lançador', 8, 'Grande', 149.90);
+
+INSERT INTO TDS_TB_BRINQUEDO (ID_BRINQUEDO, NM_BRINQUEDO, TP_BRINQUEDO, NR_CLASSIFICACAO, DS_TAMANHO, VL_PRECO)
+VALUES (SEQ_BRINQUEDOS.NEXTVAL, 'Chocalho Elefante', 'Bebê', 0, 'Pequeno', 35.00);
+
+COMMIT;
+
+-- ------------------------------------------------------------
+-- 6. Verificação
+-- ------------------------------------------------------------
+SELECT * FROM TDS_TB_BRINQUEDO ORDER BY ID_BRINQUEDO;
+
