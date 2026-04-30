@@ -175,6 +175,10 @@ http://localhost:8080/brinquedos
 }
 ```
 
+📸 **Evidência — POST:**
+
+![POST - Criar Brinquedo](img/img.png)
+
 ---
 
 ### ✅ GET — Listar Todos
@@ -202,6 +206,10 @@ http://localhost:8080/brinquedos
 ]
 ```
 
+📸 **Evidência — GET (Listar Todos):**
+
+![GET - Listar Todos](img/img_1.png)
+
 ---
 
 ### ✅ GET — Buscar por ID
@@ -228,6 +236,10 @@ http://localhost:8080/brinquedos
   "mensagem": "Brinquedo não encontrado com ID: 99"
 }
 ```
+
+📸 **Evidência — GET (Buscar por ID):**
+
+![GET - Buscar por ID](img/img_7.png)
 
 ---
 
@@ -257,12 +269,20 @@ http://localhost:8080/brinquedos
 }
 ```
 
+📸 **Evidência — PUT (Atualizar):**
+
+![PUT - Atualizar Brinquedo](img/img_2.png)
+
 ---
 
 ### ✅ DELETE — Excluir Brinquedo
 **URL:** `DELETE http://localhost:8080/brinquedos/1`
 
 **Resposta (204 No Content):** *(sem corpo)*
+
+📸 **Evidência — DELETE:**
+
+![DELETE - Excluir Brinquedo](img/img_3.png)
 
 ---
 
@@ -292,6 +312,18 @@ http://localhost:8080/brinquedos
 | `classificacao` | @NotNull, @Min(0), @Max(14) |
 | `tamanho` | @NotBlank, @Size(min=2, max=20) |
 | `preco` | @NotNull, @DecimalMin("0.01") |
+
+---
+
+## 🗃️ Evidências — Oracle SQL Developer
+
+Abaixo estão as capturas de tela do banco de dados Oracle, comprovando a criação da tabela `TDS_TB_BRINQUEDOS` e os registros inseridos.
+
+📸 **Tabela no Oracle SQL Developer — Estrutura / Dados:**
+
+![Oracle SQL - Tabela](img/img_5.png)
+
+![Oracle SQL - Registros](img/img_6.png)
 
 ---
 
